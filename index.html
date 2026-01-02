@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pretérito Practice — Review (MC + Fill-in)</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #f7f7fb; color: #1b1b1f; }
+    .wrap { max-width: 1050px; margin: 0 auto; padding: 18px; }
+    .card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 16px 0 8px; font-size: 18px; }
+    .sub { color: #555; margin: 0 0 14px; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 920px){ .row { grid-template-columns: 1.2fr .8fr; } }
+    .panel { background:#fafafe; border:1px solid #ececf4; border-radius: 14px; padding: 12px; }
+    .sentence { font-size: 20px; line-height: 1.35; padding: 12px; background: #f3f5ff; border-radius: 12px; }
+    .hint { font-size: 13px; color: #555; margin-top: 6px; }
+    .status { padding: 12px; border-radius: 12px; margin-top: 10px; }
+    .ok { background: #e8fff0; color: #145a2c; }
+    .bad { background: #fff3f3; color: #7b1f1f; }
+    .neutral { background: #f3f3f8; color: #333; }
+    button { border: 0; border-radius: 12px; padding: 10px 12px; font-size: 14px; cursor: pointer; }
+    .primary { background: #2b5cff; color: #fff; }
+    .ghost { background: #eef2ff; color: #243b86; }
+    .danger { background: #ffecec; color: #8a1f1f; }
+    .btns { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { background:#fff; border:1px solid #ececf4; border-radius: 12px; padding: 10px; }
+    .stat b { display:block; font-size: 18px; margin-top: 2px; }
+    .small { font-size: 12px; color: #555; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: #efeff7; padding: 2px 6px; border-radius: 6px; }
+    .choices { display:grid; gap:10px; margin-top: 12px; }
+    .choice { display:flex; gap:10px; align-items:center; padding: 10px 12px; border-radius: 12px; border: 1px solid #d7d7e2; background:#fff; cursor:pointer; }
+    .choice input { transform: scale(1.15); }
+    input[type="text"] { width: 100%; padding: 12px 12px; font-size: 18px; border-radius: 10px; border: 1px solid #d7d7e2; }
+    .divider { height:1px; background:#ececf4; margin: 16px 0; }
+    .hidden { display:none !important; }
+    .tag { display:inline-block; font-size:12px; padding: 3px 8px; border-radius:999px; background:#eef2ff; color:#243b86; margin-left:8px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Pretérito Practice (Review)</h1>
+      <p class="sub">
+        Part A: <b>75 Multiple Choice</b> → Part B: <b>25 Fill-in</b> (fill-in does <b>not</b> count off for missing accents).
+      </p>
+
+      <div class="row">
+        <div>
+          <!-- PART A -->
+          <div id="partA">
+            <h2>Part A — Multiple Choice <span class="tag">75 questions</span></h2>
+            <div class="sentence" id="mcSentence"></div>
+            <div class="hint" id="mcHint"></div>
+
+            <div class="choices" id="mcChoices"></div>
+
+            <div class="btns">
+              <button class="primary" id="mcCheckBtn">Check</button>
+              <button class="ghost" id="mcRevealBtn">Reveal</button>
+              <button class="ghost" id="mcSkipBtn" title="Optional: teacher use. Doesn’t mark correct.">Skip</button>
+              <button class="danger" id="resetAllBtn">Reset Everything</button>
+            </div>
+
+            <div id="mcFeedback" class="status neutral">Choose an answer, then click <b>Check</b>. Students can retry until correct.</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- PART B -->
+          <div id="partB" class="hidden">
+            <h2>Part B — Fill in the Blank <span class="tag">25 questions</span></h2>
+            <div class="sentence" id="fitbSentence"></div>
+            <div class="hint" id="fitbHint"></div>
+
+            <div style="margin-top:12px">
+              <input id="fitbAnswer" type="text" autocomplete="off" spellcheck="false"
+                     placeholder="Type the correct preterite form..." />
+              <div class="hint">Press <span class="kbd">Enter</span> to check.</div>
+            </div>
+
+            <div class="btns">
+              <button class="primary" id="fitbCheckBtn">Check</button>
+              <button class="ghost" id="fitbRevealBtn">Reveal</button>
+              <button class="ghost" id="fitbSkipBtn" title="Optional: teacher use. Doesn’t mark correct.">Skip</button>
+            </div>
+
+            <div id="fitbFeedback" class="status neutral">Type your answer, then click <b>Check</b>. Missing accents are accepted.</div>
+          </div>
+
+          <div id="finish" class="hidden">
+            <h2>Done ✅</h2>
+            <div class="status ok">You completed Part A and Part B.</div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="panel">
+          <div class="stats">
+            <div class="stat"><div class="small">Correct</div><b id="correct">0</b></div>
+            <div class="stat"><div class="small">Attempted</div><b id="attempted">0</b></div>
+            <div class="stat"><div class="small">Streak</div><b id="streak">0</b></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="stat">
+            <div class="small">Settings</div>
+            <div style="margin-top:10px; display:grid; gap:10px">
+              <label class="small"><input type="checkbox" id="showHints" checked /> Show hints (subject + infinitive)</label>
+              <label class="small"><input type="checkbox" id="acceptNoAccentsFITB" checked /> Fill-in accepts missing accents</label>
+              <label class="small"><input type="checkbox" id="shuffleAll" checked /> Shuffle questions</label>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="small" style="line-height:1.35">
+            <b>Note:</b> Sentences come from a curated bank so they stay logical.
+            <br><b>Includes:</b> regular, stem-change (-ir 3rd persons), spelling change (car/gar/zar), and common irregulars.
+            <br><b>Excluded:</b> <span class="mono">haber</span> (impersonal usage conflicts with “mixed subjects + names”).
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="small" style="margin:12px 4px;">
+      If Google Drive shows code instead of the app, download the <span class="mono">.html</span> file and open it in Chrome.
+    </p>
+  </div>
+
+<script>
+(() => {
+  // -----------------------------
+  // Utilities
+  // -----------------------------
+  function stripAccents(str) {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+  function randInt(n){ return Math.floor(Math.random()*n); }
+  function pick(arr){ return arr[randInt(arr.length)]; }
+  function shuffleArray(a) {
+    for (let i=a.length-1; i>0; i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function uniq(arr){ return [...new Set(arr)]; }
+
+  // -----------------------------
+  // Names (used periodically instead of 3rd person pronouns)
+  // -----------------------------
+  const NAMES = ["Trinity","Zoey","Leonardo","Esperanza","Lily","Morgan","Ana","Mercedes","Natalia","Alice","Khalise","Rodrigo","Leonie"];
+
+  // -----------------------------
+  // Subjects
+  // -----------------------------
+  const SUBJECT_KEYS = ["yo","tú","él","ella","usted","nosotros","ellos","ellas","ustedes"];
+  const SUBJECT_LABELS = {
+    "yo":"Yo","tú":"Tú","él":"Él","ella":"Ella","usted":"Usted","nosotros":"Nosotros","ellos":"Ellos","ellas":"Ellas","ustedes":"Ustedes"
+  };
+
+  function subjectDisplay(subjKey, allowName=false) {
+    if (!allowName) return SUBJECT_LABELS[subjKey];
+    const r = Math.random();
+
+    // Replace some 3rd person subjects with names
+    if (subjKey === "él" || subjKey === "ella" || subjKey === "usted") {
+      if (r < 0.50) return pick(NAMES);
+      return SUBJECT_LABELS[subjKey];
+    }
+    if (subjKey === "ellos" || subjKey === "ellas" || subjKey === "ustedes") {
+      if (r < 0.35) {
+        const a = pick(NAMES), b = pick(NAMES.filter(x=>x!==a));
+        return `${a} y ${b}`;
+      }
+      return SUBJECT_LABELS[subjKey];
+    }
+    return SUBJECT_LABELS[subjKey];
+  }
+
+  // -----------------------------
+  // Preterite Conjugation Engine
+  // (same as before, but stable)
+  // -----------------------------
+  const IRREGULARS = {
+    "ser": { yo:"fui", tú:"fuiste", él:"fue", ella:"fue", usted:"fue", nosotros:"fuimos", ellos:"fueron", ellas:"fueron", ustedes:"fueron" },
+    "ir":  { yo:"fui", tú:"fuiste", él:"fue", ella:"fue", usted:"fue", nosotros:"fuimos", ellos:"fueron", ellas:"fueron", ustedes:"fueron" },
+    "dar": { yo:"di", tú:"diste", él:"dio", ella:"dio", usted:"dio", nosotros:"dimos", ellos:"dieron", ellas:"dieron", ustedes:"dieron" },
+    "ver": { yo:"vi", tú:"viste", él:"vio", ella:"vio", usted:"vio", nosotros:"vimos", ellos:"vieron", ellas:"vieron", ustedes:"vieron" },
+
+    "tener": { stem:"tuv", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "estar": { stem:"estuv", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "hacer": { stem:"hic", special:{ él:"hizo" }, end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "poder": { stem:"pud", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "poner": { stem:"pus", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "venir": { stem:"vin", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "querer": { stem:"quis", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "saber": { stem:"sup", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" } },
+    "decir": { stem:"dij", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"eron", ellas:"eron", ustedes:"eron" } },
+    "traer": { stem:"traj", end:{ yo:"e", tú:"iste", él:"o", ella:"o", usted:"o", nosotros:"imos", ellos:"eron", ellas:"eron", ustedes:"eron" } }
+  };
+
+  const REG_ENDINGS = {
+    "ar": { yo:"é", tú:"aste", él:"ó", ella:"ó", usted:"ó", nosotros:"amos", ellos:"aron", ellas:"aron", ustedes:"aron" },
+    "er": { yo:"í", tú:"iste", él:"ió", ella:"ió", usted:"ió", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" },
+    "ir": { yo:"í", tú:"iste", él:"ió", ella:"ió", usted:"ió", nosotros:"imos", ellos:"ieron", ellas:"ieron", ustedes:"ieron" }
+  };
+
+  const IR_STEM_CHANGES = [
+    { ends:["dormir","morir"], from:"o", to:"u" },
+    { ends:["pedir","repetir","servir","preferir","sentir","vestir","mentir","seguir"], from:"e", to:"i" }
+  ];
+
+  function needsIToY(inf) {
+    return (
+      inf.endsWith("eer") ||
+      inf.endsWith("aer") ||
+      inf.endsWith("oír") ||
+      (inf.endsWith("uir") && !inf.endsWith("guir"))
+    );
+  }
+
+  function applyIrStemChange(inf, form, subjKey) {
+    if (!(subjKey==="él"||subjKey==="ella"||subjKey==="usted"||subjKey==="ellos"||subjKey==="ellas"||subjKey==="ustedes")) return form;
+    if (!inf.endsWith("ir")) return form;
+
+    for (const rule of IR_STEM_CHANGES) {
+      if (!rule.ends.includes(inf)) continue;
+      const ending = (subjKey==="ellos"||subjKey==="ellas"||subjKey==="ustedes") ? "ieron" : "ió";
+      if (!form.endsWith(ending)) return form;
+      const stemPlus = form.slice(0, -ending.length);
+      const idx = stemPlus.lastIndexOf(rule.from);
+      if (idx === -1) return form;
+      const newStem = stemPlus.slice(0, idx) + rule.to + stemPlus.slice(idx+1);
+      return newStem + ending;
+    }
+    return form;
+  }
+
+  function conjugatePreterite(inf, subjKey) {
+    if (IRREGULARS[inf] && IRREGULARS[inf].yo) return IRREGULARS[inf][subjKey];
+    if (IRREGULARS[inf] && IRREGULARS[inf].stem) {
+      const base = IRREGULARS[inf].stem;
+      if (IRREGULARS[inf].special && IRREGULARS[inf].special[subjKey]) return IRREGULARS[inf].special[subjKey];
+      return base + IRREGULARS[inf].end[subjKey];
+    }
+
+    const endingType = inf.endsWith("ar") ? "ar" : (inf.endsWith("er") ? "er" : (inf.endsWith("ir") ? "ir" : null));
+    if (!endingType) return null;
+
+    let stem = inf.slice(0, -2);
+    let ending = REG_ENDINGS[endingType][subjKey];
+    if (!ending) return null;
+
+    // car/gar/zar spelling change in yo
+    if (subjKey === "yo" && endingType === "ar") {
+      if (inf.endsWith("car")) stem = stem.slice(0, -1) + "qu";
+      if (inf.endsWith("gar")) stem = stem.slice(0, -1) + "gu";
+      if (inf.endsWith("zar")) stem = stem.slice(0, -1) + "c";
+    }
+
+    let form = stem + ending;
+
+    // i->y in 3rd persons
+    if (needsIToY(inf) && (subjKey==="él"||subjKey==="ella"||subjKey==="usted"||subjKey==="ellos"||subjKey==="ellas"||subjKey==="ustedes")) {
+      form = form.replace(/ió$/, "yó").replace(/ieron$/, "yeron");
+    }
+
+    // -ir stem changes
+    form = applyIrStemChange(inf, form, subjKey);
+
+    return form;
+  }
+
+  // -----------------------------
+  // Curated Sentence Bank (logical frames only)
+  // Each item: { inf, frame }
+  // frame uses tokens: {S} {T} {DEST} {PLACE} {THING} {FOOD} {PERSON} {CLASS} {OBJ}
+  // -----------------------------
+  const TIME = ["ayer","anoche","anteayer","el sábado pasado","la semana pasada","el mes pasado","el año pasado","hace dos días","hace tres días","esta mañana"];
+  const DESTS = ["a la escuela","al parque","a casa","al restaurante","a la biblioteca","al concierto","a la fiesta"];
+  const PLACES = ["en la escuela","en el parque","en la casa","en el coche","en la biblioteca","en el restaurante"];
+  const PEOPLE = [...NAMES, "mi mamá","mi papá","mi amigo","mi amiga","mis abuelos","la profesora","el profesor"];
+  const CLASSES = ["la clase de español","la clase de francés","la clase de historia","la clase de inglés"];
+  const THINGS = ["la tarea","el examen","un proyecto","una presentación","la puerta","la bicicleta","mi mochila","la música"];
+  const FOODS  = ["una pizza","una hamburguesa","una ensalada","tacos","arroz","una manzana","pan","agua","jugo"];
+
+  function fillTokens(str, subjectKey) {
+    const S = subjectDisplay(subjectKey, true);
+    const T = pick(TIME);
+    const DEST = pick(DESTS);
+    const PLACE = pick(PLACES);
+    const PERSON = pick(PEOPLE);
+    const CLASS = pick(CLASSES);
+    const THING = pick(THINGS);
+    const FOOD = pick(FOODS);
+
+    return str
+      .replaceAll("{S}", S)
+      .replaceAll("{T}", T)
+      .replaceAll("{DEST}", DEST)
+      .replaceAll("{PLACE}", PLACE)
+      .replaceAll("{PERSON}", PERSON)
+      .replaceAll("{CLASS}", CLASS)
+      .replaceAll("{THING}", THING)
+      .replaceAll("{FOOD}", FOOD);
+  }
+
+  const BANK = [
+    // ser / estar / ir / tener / hacer (safe frames)
+    { inf:"ser", frame:"{T}, {S} ____ estudiante." },
+    { inf:"ser", frame:"{S} ____ mi profesor(a) {T}." },
+    { inf:"ser", frame:"{T}, {S} ____ muy amable." },
+
+    { inf:"estar", frame:"{S} ____ {PLACE} {T}." },
+    { inf:"estar", frame:"{T}, {S} ____ en casa." },
+    { inf:"estar", frame:"{S} ____ listo(a) {T}." },
+
+    { inf:"ir", frame:"{S} ____ {DEST} {T}." },
+    { inf:"ir", frame:"{T}, {S} ____ a casa." },
+    { inf:"ir", frame:"{S} ____ al parque con {PERSON} {T}." },
+
+    { inf:"tener", frame:"{S} ____ hambre {T}." },
+    { inf:"tener", frame:"{T}, {S} ____ un examen." },
+    { inf:"tener", frame:"{S} ____ mucha tarea {T}." },
+
+    { inf:"hacer", frame:"{S} ____ la tarea {T}." },
+    { inf:"hacer", frame:"{T}, {S} ____ un proyecto para {CLASS}." },
+    { inf:"hacer", frame:"{T}, {S} ____ la cena." },
+
+    // regular -ar (logical objects)
+    { inf:"hablar", frame:"{S} ____ con {PERSON} {T}." },
+    { inf:"estudiar", frame:"{S} ____ para el examen {T}." },
+    { inf:"comprar", frame:"{S} ____ {FOOD} {T}." },
+    { inf:"comprar", frame:"{S} ____ un regalo para {PERSON} {T}." },
+    { inf:"mirar", frame:"{S} ____ una película {T}." },
+    { inf:"trabajar", frame:"{S} ____ {T}." },
+    { inf:"viajar", frame:"{S} ____ a México {T}." },
+    { inf:"caminar", frame:"{S} ____ en el parque {T}." },
+    { inf:"terminar", frame:"{S} ____ {THING} {T}." },
+    { inf:"lavar", frame:"{S} ____ los platos {T}." },
+    { inf:"arreglar", frame:"{S} ____ la bicicleta {T}." },
+    { inf:"cantar", frame:"{S} ____ en el concierto {T}." },
+    { inf:"visitar", frame:"{S} ____ a {PERSON} {T}." },
+    { inf:"celebrar", frame:"{S} ____ un cumpleaños {T}." },
+    { inf:"escuchar", frame:"{S} ____ música {T}." },
+    { inf:"bailar", frame:"{S} ____ en la fiesta {T}." },
+    { inf:"preparar", frame:"{S} ____ la cena {T}." },
+    { inf:"llamar", frame:"{S} ____ a {PERSON} {T}." },
+    { inf:"limpiar", frame:"{S} ____ {THING} {T}." },
+    { inf:"saltar", frame:"{S} ____ en el trampolín {T}." },
+    { inf:"buscar", frame:"{S} ____ {THING} {T}." },
+    { inf:"practicar", frame:"{S} ____ español {T}." },
+    { inf:"pagar", frame:"{S} ____ la cuenta {T}." },
+    { inf:"jugar", frame:"{S} ____ al fútbol {T}." },
+    { inf:"empezar", frame:"{S} ____ {THING} {T}." },
+    { inf:"almorzar", frame:"{S} ____ {T}." },
+    { inf:"invitar", frame:"{S} ____ a {PERSON} a la fiesta {T}." },
+    { inf:"llegar", frame:"{S} ____ a la escuela {T}." },
+
+    // regular -er/-ir (logical frames)
+    { inf:"comer", frame:"{S} ____ {FOOD} {T}." },
+    { inf:"beber", frame:"{S} ____ agua {T}." },
+    { inf:"beber", frame:"{S} ____ jugo {T}." },
+    { inf:"aprender", frame:"{S} ____ mucho en {CLASS} {T}." },
+    { inf:"leer", frame:"{S} ____ un libro {T}." },
+    { inf:"escribir", frame:"{S} ____ una carta {T}." },
+    { inf:"abrir", frame:"{S} ____ la puerta {T}." },
+    { inf:"vivir", frame:"{S} ____ en la ciudad {T}." },
+    { inf:"recibir", frame:"{S} ____ un regalo {T}." },
+    { inf:"decidir", frame:"{S} ____ estudiar {T}." },
+
+    // -ir stem-change verbs (safe contexts)
+    { inf:"pedir", frame:"{S} ____ ayuda {T}." },
+    { inf:"pedir", frame:"{S} ____ una pizza {T}." },
+    { inf:"servir", frame:"{S} ____ la comida {T}." },
+    { inf:"repetir", frame:"{S} ____ la respuesta {T}." },
+    { inf:"preferir", frame:"{S} ____ estudiar {T}." },
+    { inf:"sentir", frame:"{S} ____ miedo {T}." },
+    { inf:"vestir", frame:"{S} ____ ropa nueva {T}." },
+    { inf:"dormir", frame:"{S} ____ ocho horas {T}." },
+
+    // i->y verbs (safe)
+    { inf:"leer", frame:"{S} ____ el correo electrónico {T}." },
+    { inf:"oír", frame:"{S} ____ un ruido {T}." },
+    { inf:"creer", frame:"{S} ____ la historia {T}." },
+    { inf:"caer", frame:"{S} ____ en el parque {T}." },
+
+    // irregular stem verbs (safe)
+    { inf:"poder", frame:"{S} ____ terminar {THING} {T}." },
+    { inf:"poder", frame:"{S} no ____ ir {DEST} {T}." },
+    { inf:"poner", frame:"{S} ____ la mochila en la mesa {T}." },
+    { inf:"venir", frame:"{S} ____ {DEST} {T}." },
+    { inf:"decir", frame:"{S} ____ la verdad {T}." },
+    { inf:"traer", frame:"{S} ____ {FOOD} {T}." },
+    { inf:"querer", frame:"{S} ____ estudiar {T}." },
+    { inf:"querer", frame:"{S} no ____ salir {T}." },
+    { inf:"saber", frame:"{S} ____ la respuesta {T}." },
+    { inf:"dar", frame:"{S} ____ un regalo a {PERSON} {T}." },
+    { inf:"ver", frame:"{S} ____ una película {T}." }
+  ];
+
+  // Verbs included in the bank:
+  const VERB_SET = uniq(BANK.map(x => x.inf));
+
+  // -----------------------------
+  // Build Questions from BANK (no random object/verb mismatch)
+  // -----------------------------
+  function buildItem(type) {
+    const subjectKey = pick(SUBJECT_KEYS);
+    const entry = pick(BANK);
+    const inf = entry.inf;
+    const answer = conjugatePreterite(inf, subjectKey);
+    if (!answer) return buildItem(type);
+
+    const sentence = fillTokens(entry.frame.replace("____", "____"), subjectKey);
+
+    // Ensure sentence actually contains the blank
+    if (!sentence.includes("____")) return buildItem(type);
+
+    const hint = `Subject: ${SUBJECT_LABELS[subjectKey]} • Infinitive: ${inf}`;
+
+    if (type === "fitb") {
+      // show infinitive in parentheses (worksheet style)
+      const s = sentence.replace("____", "____ ( " + inf + " )");
+      return { type:"fitb", sentence:s, inf, subjectKey, answer, hint };
+    }
+
+    // MC choices: four conjugations of same verb (distinct forms)
+    const poolKeys = shuffleArray([...SUBJECT_KEYS]);
+    const choiceKeys = [subjectKey];
+    for (const k of poolKeys) {
+      if (choiceKeys.length >= 4) break;
+      if (!choiceKeys.includes(k)) choiceKeys.push(k);
+    }
+    while (choiceKeys.length < 4) {
+      const k = pick(SUBJECT_KEYS);
+      if (!choiceKeys.includes(k)) choiceKeys.push(k);
+    }
+
+    let choices = choiceKeys.map(k => conjugatePreterite(inf, k)).filter(Boolean);
+    choices = uniq(choices);
+    if (choices.length < 4) return buildItem(type); // rare, but safe
+    choices = shuffleArray(choices.slice(0,4));
+
+    return { type:"mc", sentence, inf, subjectKey, answer, choices, hint };
+  }
+
+  function buildAllQuestions() {
+    const mc = [];
+    const fitb = [];
+    while (mc.length < 75) mc.push(buildItem("mc"));
+    while (fitb.length < 25) fitb.push(buildItem("fitb"));
+
+    if (document.getElementById("shuffleAll").checked) {
+      shuffleArray(mc);
+      shuffleArray(fitb);
+    }
+    return { mc, fitb };
+  }
+
+  // -----------------------------
+  // State
+  // -----------------------------
+  let stats = { correct:0, attempted:0, streak:0 };
+  let all = buildAllQuestions();
+  let mcIdx = 0;
+  let fitbIdx = 0;
+
+  // -----------------------------
+  // Elements
+  // -----------------------------
+  const correctEl = document.getElementById("correct");
+  const attemptedEl = document.getElementById("attempted");
+  const streakEl = document.getElementById("streak");
+
+  const showHintsEl = document.getElementById("showHints");
+  const acceptNoAccentsFITBEl = document.getElementById("acceptNoAccentsFITB");
+
+  const partAEl = document.getElementById("partA");
+  const partBEl = document.getElementById("partB");
+  const finishEl = document.getElementById("finish");
+
+  const mcSentenceEl = document.getElementById("mcSentence");
+  const mcHintEl = document.getElementById("mcHint");
+  const mcChoicesEl = document.getElementById("mcChoices");
+  const mcFeedbackEl = document.getElementById("mcFeedback");
+
+  const fitbSentenceEl = document.getElementById("fitbSentence");
+  const fitbHintEl = document.getElementById("fitbHint");
+  const fitbAnswerEl = document.getElementById("fitbAnswer");
+  const fitbFeedbackEl = document.getElementById("fitbFeedback");
+
+  const mcCheckBtn = document.getElementById("mcCheckBtn");
+  const mcRevealBtn = document.getElementById("mcRevealBtn");
+  const mcSkipBtn = document.getElementById("mcSkipBtn");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+
+  const fitbCheckBtn = document.getElementById("fitbCheckBtn");
+  const fitbRevealBtn = document.getElementById("fitbRevealBtn");
+  const fitbSkipBtn = document.getElementById("fitbSkipBtn");
+
+  function updateStatsUI() {
+    correctEl.textContent = stats.correct;
+    attemptedEl.textContent = stats.attempted;
+    streakEl.textContent = stats.streak;
+  }
+
+  function renderMC() {
+    const item = all.mc[mcIdx];
+    mcSentenceEl.textContent = `(${mcIdx+1}/75)  ${item.sentence}`;
+    mcHintEl.textContent = showHintsEl.checked ? item.hint : "";
+
+    mcChoicesEl.innerHTML = "";
+    const groupName = "mcChoice";
+    item.choices.forEach((ch, i) => {
+      const div = document.createElement("label");
+      div.className = "choice";
+      div.innerHTML = `
+        <input type="radio" name="${groupName}" value="${ch}">
+        <span><b>${String.fromCharCode(65+i)}.</b> ${ch}</span>
+      `;
+      mcChoicesEl.appendChild(div);
+    });
+
+    mcFeedbackEl.className = "status neutral";
+    mcFeedbackEl.innerHTML = `Choose an answer, then click <b>Check</b>. You can retry until correct.`;
+  }
+
+  function renderFITB() {
+    const item = all.fitb[fitbIdx];
+    fitbSentenceEl.textContent = `(${fitbIdx+1}/25)  ${item.sentence.replace("____", "__________")}`;
+    fitbHintEl.textContent = showHintsEl.checked ? item.hint : "";
+    fitbAnswerEl.value = "";
+    fitbFeedbackEl.className = "status neutral";
+    fitbFeedbackEl.innerHTML = `Type your answer, then click <b>Check</b>. Missing accents are accepted.`;
+    fitbAnswerEl.focus();
+  }
+
+  function goToPartB() {
+    partAEl.classList.add("hidden");
+    partBEl.classList.remove("hidden");
+    renderFITB();
+  }
+
+  function finishAll() {
+    partBEl.classList.add("hidden");
+    finishEl.classList.remove("hidden");
+  }
+
+  function getSelectedMC() {
+    const sel = document.querySelector('input[name="mcChoice"]:checked');
+    return sel ? sel.value : null;
+  }
+
+  function checkMC() {
+    const item = all.mc[mcIdx];
+    const user = getSelectedMC();
+    if (!user) {
+      mcFeedbackEl.className = "status bad";
+      mcFeedbackEl.textContent = "Please select an answer first.";
+      return;
+    }
+
+    stats.attempted += 1;
+
+    if (user === item.answer) {
+      stats.correct += 1;
+      stats.streak += 1;
+      mcFeedbackEl.className = "status ok";
+      mcFeedbackEl.innerHTML = `✅ Correct: <b>${item.answer}</b>`;
+      updateStatsUI();
+
+      mcIdx += 1;
+      if (mcIdx >= 75) setTimeout(goToPartB, 450);
+      else setTimeout(renderMC, 450);
+    } else {
+      stats.streak = 0;
+      updateStatsUI();
+      mcFeedbackEl.className = "status bad";
+      mcFeedbackEl.innerHTML = `❌ Not quite. Try again.`;
+    }
+  }
+
+  function revealMC() {
+    const item = all.mc[mcIdx];
+    mcFeedbackEl.className = "status neutral";
+    mcFeedbackEl.innerHTML = `Answer: <b>${item.answer}</b>`;
+  }
+
+  function skipMC() {
+    mcIdx += 1;
+    if (mcIdx >= 75) goToPartB();
+    else renderMC();
+  }
+
+  function normalizedMatchFITB(user, correct) {
+    const u = user.trim().toLowerCase();
+    const c = correct.trim().toLowerCase();
+    if (!acceptNoAccentsFITBEl.checked) return u === c;
+    return stripAccents(u) === stripAccents(c);
+  }
+
+  function checkFITB() {
+    const item = all.fitb[fitbIdx];
+    const user = fitbAnswerEl.value;
+
+    stats.attempted += 1;
+
+    if (normalizedMatchFITB(user, item.answer)) {
+      stats.correct += 1;
+      stats.streak += 1;
+      fitbFeedbackEl.className = "status ok";
+      fitbFeedbackEl.innerHTML = `✅ Correct: <b>${item.answer}</b>`;
+      updateStatsUI();
+
+      fitbIdx += 1;
+      if (fitbIdx >= 25) setTimeout(finishAll, 450);
+      else setTimeout(renderFITB, 450);
+    } else {
+      stats.streak = 0;
+      updateStatsUI();
+      fitbFeedbackEl.className = "status bad";
+      fitbFeedbackEl.innerHTML = `❌ Not quite. Try again.`;
+      fitbAnswerEl.focus();
+    }
+  }
+
+  function revealFITB() {
+    const item = all.fitb[fitbIdx];
+    fitbFeedbackEl.className = "status neutral";
+    fitbFeedbackEl.innerHTML = `Answer: <b>${item.answer}</b>`;
+    fitbAnswerEl.focus();
+  }
+
+  function skipFITB() {
+    fitbIdx += 1;
+    if (fitbIdx >= 25) finishAll();
+    else renderFITB();
+  }
+
+  function resetEverything() {
+    stats = { correct:0, attempted:0, streak:0 };
+    all = buildAllQuestions();
+    mcIdx = 0;
+    fitbIdx = 0;
+
+    finishEl.classList.add("hidden");
+    partBEl.classList.add("hidden");
+    partAEl.classList.remove("hidden");
+
+    updateStatsUI();
+    renderMC();
+  }
+
+  // Events
+  mcCheckBtn.addEventListener("click", checkMC);
+  mcRevealBtn.addEventListener("click", revealMC);
+  mcSkipBtn.addEventListener("click", skipMC);
+
+  fitbCheckBtn.addEventListener("click", checkFITB);
+  fitbRevealBtn.addEventListener("click", revealFITB);
+  fitbSkipBtn.addEventListener("click", skipFITB);
+
+  resetAllBtn.addEventListener("click", resetEverything);
+
+  showHintsEl.addEventListener("change", () => {
+    if (!partAEl.classList.contains("hidden")) renderMC();
+    if (!partBEl.classList.contains("hidden")) renderFITB();
+  });
+
+  document.getElementById("shuffleAll").addEventListener("change", resetEverything);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      if (!partAEl.classList.contains("hidden")) { e.preventDefault(); checkMC(); }
+      else if (!partBEl.classList.contains("hidden")) { e.preventDefault(); checkFITB(); }
+    }
+  });
+
+  // Start
+  updateStatsUI();
+  renderMC();
+})();
+</script>
+</body>
+</html>
